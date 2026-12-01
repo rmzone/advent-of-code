@@ -32,7 +32,9 @@ impl<T: Clone + Copy + Default> SquareGrid<T> {
         &self.cells
     }
 
-    pub fn iter(&self) -> impl Iterator<Item = ((usize, usize), &T)> {
+    pub fn iter(
+        &self,
+    ) -> impl Iterator<Item = ((usize, usize), &T)> {
         self.cells.iter().enumerate().map(move |(i, c)| {
             let x = i % self.size;
             let y = i / self.size;
@@ -40,7 +42,10 @@ impl<T: Clone + Copy + Default> SquareGrid<T> {
         })
     }
 
-    pub fn iter_mut(&mut self) -> impl Iterator<Item = ((usize, usize), &mut T)> {
+    pub fn iter_mut(
+        &mut self,
+    ) -> impl Iterator<Item = ((usize, usize), &mut T)>
+    {
         self.cells.iter_mut().enumerate().map(|(i, c)| {
             let x = i % self.size;
             let y = i / self.size;
@@ -49,10 +54,15 @@ impl<T: Clone + Copy + Default> SquareGrid<T> {
     }
 
     pub fn iter_rows(&self) -> impl Iterator<Item = &[T]> {
-        (0..self.size).map(|i| &self.cells[(i * self.size)..((i + 1) * self.size)])
+        (0..self.size).map(|i| {
+            &self.cells
+                [(i * self.size)..((i + 1) * self.size)]
+        })
     }
 
-    pub fn iter_combos(&self) -> impl Iterator<Item = Self> + '_ {
+    pub fn iter_combos(
+        &self,
+    ) -> impl Iterator<Item = Self> + '_ {
         let mut square = self.clone();
         (0..8).map(move |i| {
             match i {
@@ -91,12 +101,20 @@ impl<T: Clone + Copy + Default> SquareGrid<T> {
     }
 
     /// Extract a subsquare from a bigger one.
-    pub fn get_square(&self, offset_x: usize, offset_y: usize, size: usize) -> Self {
+    pub fn get_square(
+        &self,
+        offset_x: usize,
+        offset_y: usize,
+        size: usize,
+    ) -> Self {
         let mut subsquare = Self::new(size);
         for y in 0..size {
             for x in 0..size {
-                if offset_x + x < self.size && offset_y + y < self.size {
-                    subsquare[(x, y)] = self[(offset_x + x, offset_y + y)];
+                if offset_x + x < self.size
+                    && offset_y + y < self.size
+                {
+                    subsquare[(x, y)] =
+                        self[(offset_x + x, offset_y + y)];
                 }
             }
         }
@@ -104,11 +122,19 @@ impl<T: Clone + Copy + Default> SquareGrid<T> {
     }
 
     /// Fill a square from a subsquare
-    pub fn put_square(&mut self, offset_x: usize, offset_y: usize, subsquare: &Self) {
+    pub fn put_square(
+        &mut self,
+        offset_x: usize,
+        offset_y: usize,
+        subsquare: &Self,
+    ) {
         for y in 0..subsquare.size {
             for x in 0..subsquare.size {
-                if offset_x + x < self.size && offset_y + y < self.size {
-                    self[(offset_x + x, offset_y + y)] = subsquare[(x, y)];
+                if offset_x + x < self.size
+                    && offset_y + y < self.size
+                {
+                    self[(offset_x + x, offset_y + y)] =
+                        subsquare[(x, y)];
                 }
             }
         }
@@ -119,7 +145,10 @@ impl<T: Clone + Copy + Default> SquareGrid<T> {
 impl<T> Index<(usize, usize)> for SquareGrid<T> {
     type Output = T;
     #[inline]
-    fn index(&self, (x, y): (usize, usize)) -> &Self::Output {
+    fn index(
+        &self,
+        (x, y): (usize, usize),
+    ) -> &Self::Output {
         if x < self.size && y < self.size {
             &self.cells[self.size * y + x]
         } else {
@@ -131,7 +160,10 @@ impl<T> Index<(usize, usize)> for SquareGrid<T> {
 /// Set the element (x,y) of a square.
 impl<T> IndexMut<(usize, usize)> for SquareGrid<T> {
     #[inline]
-    fn index_mut(&mut self, (x, y): (usize, usize)) -> &mut Self::Output {
+    fn index_mut(
+        &mut self,
+        (x, y): (usize, usize),
+    ) -> &mut Self::Output {
         if x < self.size && y < self.size {
             &mut self.cells[self.size * y + x]
         } else {
@@ -147,8 +179,13 @@ impl<T: Hash> Hash for SquareGrid<T> {
     }
 }
 
-impl<T: std::fmt::Display> std::fmt::Display for SquareGrid<T> {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+impl<T: std::fmt::Display> std::fmt::Display
+    for SquareGrid<T>
+{
+    fn fmt(
+        &self,
+        f: &mut std::fmt::Formatter<'_>,
+    ) -> std::fmt::Result {
         for y in 0..self.size {
             for x in 0..self.size {
                 let idx = self.size * y + x;

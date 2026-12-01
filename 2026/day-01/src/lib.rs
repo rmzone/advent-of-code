@@ -1,7 +1,7 @@
-use nom::character::complete::line_ending;
-use nom::multi::separated_list1;
 use nom::IResult;
 use nom::Parser;
+use nom::character::complete::line_ending;
+use nom::multi::separated_list1;
 
 pub mod part1;
 pub mod part2;

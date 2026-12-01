@@ -1,12 +1,13 @@
 use glam::IVec2;
-use nom::{character::complete::one_of, IResult, Parser};
-use nom_locate::{position, LocatedSpan};
+use nom::{IResult, Parser, character::complete::one_of};
+use nom_locate::{LocatedSpan, position};
 
 pub type Span<'a> = LocatedSpan<&'a str>;
 
 pub fn token<'a>(
     tokens: &str,
-) -> impl Fn(Span<'a>) -> IResult<Span<'a>, (IVec2, char)> + use<'a, '_> {
+) -> impl Fn(Span<'a>) -> IResult<Span<'a>, (IVec2, char)>
++ use<'a, '_> {
     move |input| {
         let (input, pos) = position(input)?;
         let x = pos.get_column() as i32 - 1;

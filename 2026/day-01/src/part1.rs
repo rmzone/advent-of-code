@@ -17,7 +17,7 @@ pub fn process(input: &str) -> Result<String> {
         .map(|(k, v)| (v, k))
         .collect::<Vec<(u32, u32)>>();
 
-    result.sort_by(|a, b| b.0.cmp(&a.0));
+    result.sort_by_key(|a| std::cmp::Reverse(a.0));
     let result: u32 = result.into_iter().map(|(_, k)| k).take(3).product();
 
     info!("Result: {}", result);
@@ -30,8 +30,8 @@ pub fn process(input: &str) -> Result<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use test_log::test;
     use common::custom_error::Report;
+    use test_log::test;
 
     #[test]
     fn test_process() -> Result<(), Report> {

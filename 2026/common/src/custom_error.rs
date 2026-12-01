@@ -1,6 +1,6 @@
+use miette::Diagnostic;
 use nom_locate::LocatedSpan;
 use thiserror::Error;
-use miette::Diagnostic;
 
 pub type Result<T, E = Error> = miette::Result<T, E>;
 pub type Report = miette::Report;
@@ -17,13 +17,23 @@ pub enum Error {
 }
 
 impl From<nom::Err<nom::error::Error<&str>>> for Error {
-    fn from(err: nom::Err<nom::error::Error<&str>>) -> Self {
-        Self::ParseError(err.map_input(|input| input.into()))
+    fn from(
+        err: nom::Err<nom::error::Error<&str>>,
+    ) -> Self {
+        Self::ParseError(
+            err.map_input(|input| input.into()),
+        )
     }
 }
 
-impl From<nom::Err<nom::error::Error<LocatedSpan<&str>>>> for Error {
-    fn from(err: nom::Err<nom::error::Error<LocatedSpan<&str>>>) -> Self {
-        Self::ParseError(err.map_input(|input| input.into_fragment().into()))
+impl From<nom::Err<nom::error::Error<LocatedSpan<&str>>>>
+    for Error
+{
+    fn from(
+        err: nom::Err<nom::error::Error<LocatedSpan<&str>>>,
+    ) -> Self {
+        Self::ParseError(err.map_input(|input| {
+            input.into_fragment().into()
+        }))
     }
 }
