@@ -31,9 +31,10 @@ pub fn process(input: &str) -> Result<String> {
 mod tests {
     use super::*;
     use test_log::test;
+    use common::custom_error::Report;
 
     #[test]
-    fn test_process() -> Result<()> {
+    fn test_process() -> Result<(), Report> {
         let input = "57
 57
 55
