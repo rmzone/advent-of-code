@@ -1,8 +1,9 @@
 use common::custom_error::Result;
 use tracing::info;
 
+#[tracing::instrument]
 pub fn process(_input: &str) -> Result<String> {
-    todo!("part 1");
+    todo!("{{project-name}} - part 1");
 }
 
 #[cfg(test)]
