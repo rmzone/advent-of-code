@@ -1,7 +1,6 @@
 use crate::parse_input;
 use common::custom_error::Result;
 use std::collections::HashMap;
-use tracing::info;
 
 #[tracing::instrument(skip(input))]
 pub fn process(input: &str) -> Result<String> {
@@ -18,11 +17,8 @@ pub fn process(input: &str) -> Result<String> {
         .collect::<Vec<(u32, u32)>>();
 
     result.sort_by_key(|a| std::cmp::Reverse(a.0));
+
     let result: u32 = result.into_iter().map(|(_, k)| k).take(3).product();
-
-    info!("Result: {}", result);
-
-    // sort by value output keys;
 
     Ok(result.to_string())
 }
