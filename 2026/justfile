@@ -7,6 +7,9 @@ lint day:
     cargo clippy -p {{day}}
     cargo fmt -p {{day}}
 
+run day part:
+    cargo run -p {{day}} --bin {{part}}
+
 test day part:
     cargo nextest run -p {{day}} {{part}}
 

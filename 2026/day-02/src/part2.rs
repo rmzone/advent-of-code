@@ -65,22 +65,15 @@ fn get_next_cmd(
 mod tests {
     use super::*;
     use common::custom_error::Report;
-    use test_log::test;
+    use rstest::rstest;
 
-    #[test]
-    fn test_process() -> Result<(), Report> {
-        let input = "rybryb"; // results to rrbbyy
-        assert_eq!("32", process(input)?);
-
-        let input = "vrvbvg"; // results to rvvvbg
-        assert_eq!("33", process(input)?);
-
-        let input = "groovyyoyo";
-        assert_eq!("55", process(input)?);
-
-        let input = "roygbvroygbvroygbv";
-        assert_eq!("103", process(input)?);
-
+    #[rstest]
+    #[case("rybryb", "32")]
+    #[case("vrvbvg", "33")]
+    #[case("groovyyoyo", "55")]
+    #[case("roygbvroygbvroygbv", "103")]
+    fn test_process(#[case] input: &str, #[case] expected: &str) -> Result<(), Report> {
+        assert_eq!(expected, process(input)?);
         Ok(())
     }
 }

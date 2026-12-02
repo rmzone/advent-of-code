@@ -32,22 +32,15 @@ pub fn process(input: &str) -> Result<String> {
 mod tests {
     use super::*;
     use common::custom_error::Report;
-    use test_log::test;
+    use rstest::rstest;
 
-    #[test]
-    fn test_process() -> Result<(), Report> {
-        let input = "obbvb";
-        assert_eq!("16", process(input)?);
-
-        let input = "roygbv";
-        assert_eq!("11", process(input)?);
-
-        let input = "vbgyor";
-        assert_eq!("30", process(input)?);
-
-        let input = "vvvvvv";
-        assert_eq!("35", process(input)?);
-
+    #[rstest]
+    #[case("obbvb", "16")]
+    #[case("roygbv", "11")]
+    #[case("vbgyor", "30")]
+    #[case("vvvvvv", "35")]
+    fn test_process(#[case] input: &str, #[case] expected: &str) -> Result<(), Report> {
+        assert_eq!(expected, process(input)?);
         Ok(())
     }
 }
