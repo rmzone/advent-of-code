@@ -35,5 +35,10 @@ create day:
 # ```
 #
 # get the input for a day's puzzle
+[unix]
 get-input day:
     ./scripts/get-aoc-inputs.rs --day {{day}} --current-working-directory {{justfile_directory()}}
+
+[windows]
+get-input day:
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./scripts/get-aoc-inputs.ps1 -Day {{day}} -CurrentWorkingDirectory '{{justfile_directory()}}'
