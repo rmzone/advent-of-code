@@ -32,16 +32,16 @@ tracy-client = "0.19.0"
 tracy-client-sys = "0.30.0"
 
 [workspace.dependencies.miette]
-version = "7.6.0"
+version = "7.6"
 features = ["fancy"]
 
 [workspace.dependencies.test-log]
-version = "0.2.13"
+version = "0.2.21"
 features = ["trace"]
 default-features = false
 
 [workspace.dependencies.tracing-subscriber]
-version = "0.3.18"
+version = "0.3.23"
 features = [
     "fmt",
     "env-filter",
