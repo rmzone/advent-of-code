@@ -1,4 +1,4 @@
-use common::custom_error::{Result, Report};
+use common::custom_error::{Report, Result};
 use day_03::part1::process;
 
 fn main() -> Result<(), Report> {

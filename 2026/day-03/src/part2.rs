@@ -1,9 +1,9 @@
-use std::collections::HashSet;
-use glam::IVec2;
-use common::custom_error::Result;
-use tracing::info;
-use common::parsing::Span;
 use crate::parse_input;
+use common::custom_error::Result;
+use common::parsing::Span;
+use glam::IVec2;
+use std::collections::HashSet;
+use tracing::info;
 
 #[tracing::instrument]
 pub fn process(input: &str) -> Result<String> {
@@ -26,20 +26,29 @@ fn count_squares(tree: IVec2, trees: &HashSet<IVec2>, width: usize, height: usiz
     // loop over possible trees in a specific position
     let mut radius = 1;
     let mut count = 0;
-    let max_offset =  width + height;
+    let max_offset = width + height;
 
     loop {
-        let mut p0 = tree;
-        let mut p1 = IVec2::new(tree.x + radius, tree.y);
-        let mut p2 = IVec2::new(tree.x, tree.y + radius);
-        let mut p3 = IVec2::new(tree.x + radius, tree.y + radius);
+        let mut p0 = IVec2::ZERO;
+        let mut p1 = IVec2::new(radius, 0);
+        let mut p2 = IVec2::new(0, radius);
+        let mut p3 = IVec2::new(radius, radius);
 
-        for _ in 0..radius { // might need a while loop
-            if trees.contains(&p1) && trees.contains(&p2) && trees.contains(&p3) {
+        for _ in 0..radius {
+            let offset = IVec2::new(tree.x - p0.x, tree.y - p0.y);
+            if trees.contains(&(p1 + offset))
+                && trees.contains(&(p2 + offset))
+                && trees.contains(&(p3 + offset))
+            {
                 count += 1;
             }
 
-            rotate_points(&mut p0, &mut p1, &mut p2, &mut p3, radius);
+            if radius > 1 {
+                //  info!("loop: {}, {}", i, radius);
+                rotate_points(&mut p0, &mut p1, &mut p2, &mut p3, radius);
+            }
+
+            // todo: check if any of the points are out range
         }
 
         if radius >= max_offset as i32 {
@@ -54,29 +63,74 @@ fn count_squares(tree: IVec2, trees: &HashSet<IVec2>, width: usize, height: usiz
 
 fn rotate_points(p0: &mut IVec2, p1: &mut IVec2, p2: &mut IVec2, p3: &mut IVec2, size: i32) {
     // rotate a set of points based on a matrix of size
+    // p0 is fixed, and we always know it is valid
     // will always just be the outer ring
+    // info!("rotate_points: {} {} {} {}", p0, p1, p2, p3);
 
-    todo!()
+    let tp0 = rotate_point(*p0, size);
+    //let offset = IVec2::new(root.x - p0.x, root.y - p0.y);
+    p0.x = tp0.x; // + offset.x;
+    p0.y = tp0.y; // + offset.y;
+
+    let tp1 = rotate_point(*p1, size);
+    p1.x = tp1.x; // + offset.x;
+    p1.y = tp1.y; // + offset.y;
+
+    let tp2 = rotate_point(*p2, size);
+    p2.x = tp2.x; // + offset.x;
+    p2.y = tp2.y; // + offset.y;
+
+    let tp3 = rotate_point(*p3, size);
+    p3.x = tp3.x; // + offset.x;
+    p3.y = tp3.y; // + offset.y;
 }
 
-fn rotate_point(point: &mut IVec2,, size: i32) {
+fn rotate_point(point: IVec2, size: i32) -> IVec2 {
     // rotate a set of points based on a matrix of size
     // will always just be the outer ring
+    // one of 8 spots:
+    // corners:
+    // case 0: x = 0, y = 0                   => (x+1, y)
+    // case 1: x = size-1, y = 0              => (x, y+1)
+    // case 2: x = size-1, y = size-1         => (x-1, y)
+    // case 3: x = 0, y = size-1              => (0, y-1)
+    // edges:
+    // case 4: 0 < x < size-1, y = 0          => (x+1, y)
+    // case 5: x = size-1, 0 < y < size - 1   => (x, y+1)
+    // case 6: 0 < x < size-1, y = size-1     => (x-1, y)
+    // case 7: x = 0, 0 < y < size - 1        => (x, y-1)
 
-    // which side it the point on?
-    // top: y == 0
-    // left: x == 0
-    // right:...
-    // could be a corner
+    // can be reduced to 4 cases:
+    // case 0: 0 <= x < size-1, y = 0         => (x+1, y)
+    // case 1: x = size-1, 0 <= y < size - 1  => (x, y+1)
+    // case 2:  0 < x <= size-1, y = size-1   => (x-1, y)
+    // case 3: x = 0, 0 < y <= size - 1       => (0, y-1)
 
-    todo!()
+    //  info!("Rotate Start: {}, size: {}", point, size);
+
+    // Origin is 0,0. caller must adjust offset
+    let offset: IVec2 = if point.x >= 0 && point.x < size && point.y == 0 {
+        IVec2::new(1, 0) // top
+    } else if point.x == size && point.y >= 0 && point.y < size {
+        IVec2::new(0, 1) // right
+    } else if point.x > 0 && point.x <= size && point.y == size {
+        IVec2::new(-1, 0) // bottom
+    } else if point.x == 0 && point.y >= 0 && point.y <= size {
+        IVec2::new(0, -1) // left
+    } else {
+        unreachable!("{} {}", point, size)
+    };
+
+    //  info!("Rotate End: {} -> {}, size: {}", point, point + offset, size);
+
+    point + offset
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use test_log::test;
     use common::custom_error::Report;
+    use test_log::test;
 
     #[test]
     fn test_case0() -> Result<(), Report> {
@@ -146,7 +200,7 @@ mod tests {
 #....#.
 ..#....
 ....#..";
-        assert_eq!("5", process(input)?);
+        assert_eq!("6", process(input)?);
         Ok(())
     }
 

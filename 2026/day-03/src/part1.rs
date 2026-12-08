@@ -1,6 +1,6 @@
-use std::collections::HashSet;
-use glam::IVec2;
 use common::{custom_error::Result, parsing::Span};
+use glam::IVec2;
+use std::collections::HashSet;
 use tracing::info;
 
 use crate::parse_input;
@@ -26,7 +26,7 @@ fn count_squares(tree: IVec2, trees: &HashSet<IVec2>, width: usize, height: usiz
     // loop over possible trees in a specific position
     let mut offset = 1;
     let mut count = 0;
-    let max_offset =  width + height;
+    let max_offset = width + height;
 
     loop {
         let p1 = IVec2::new(tree.x + offset, tree.y);
@@ -50,8 +50,8 @@ fn count_squares(tree: IVec2, trees: &HashSet<IVec2>, width: usize, height: usiz
 #[cfg(test)]
 mod tests {
     use super::*;
-    use test_log::test;
     use common::custom_error::Report;
+    use test_log::test;
 
     #[test]
     fn test_process() -> Result<(), Report> {

@@ -2,7 +2,11 @@ use std::collections::HashSet;
 
 use common::parsing::{Span, token};
 use glam::IVec2;
-use nom::{IResult, Parser, character::complete::line_ending, multi::{many1, separated_list1}};
+use nom::{
+    IResult, Parser,
+    character::complete::line_ending,
+    multi::{many1, separated_list1},
+};
 
 pub mod part1;
 pub mod part2;
