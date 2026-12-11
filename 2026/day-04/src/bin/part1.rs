@@ -1,4 +1,4 @@
-use common::custom_error::{Result, Report};
+use common::custom_error::{Report, Result};
 use day_04::part1::process;
 
 fn main() -> Result<(), Report> {
@@ -8,3 +8,5 @@ fn main() -> Result<(), Report> {
     println!("answer: `{}`, time: {:?}", result, now.elapsed());
     Ok(())
 }
+
+// answer: `7924`, time: 65.9555ms

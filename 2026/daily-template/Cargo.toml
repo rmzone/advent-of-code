@@ -5,8 +5,8 @@ edition = "2024"
 
 [dependencies]
 common = { path = "../common" }
-nom = { workspace = true }
-tracing = { workspace = true }
+nom.workspace = true
+tracing.workspace = true
 
 [dev-dependencies]
 divan.workspace = true

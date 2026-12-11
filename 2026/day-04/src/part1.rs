@@ -1,6 +1,7 @@
+use crate::{is_valid, parse_input};
 use common::custom_error::Result;
+use std::collections::{HashSet, VecDeque};
 use tracing::info;
-use crate::parse_input;
 
 #[tracing::instrument]
 pub fn process(input: &str) -> Result<String> {
@@ -8,33 +9,67 @@ pub fn process(input: &str) -> Result<String> {
     info!("{:?}", &barcodes);
 
     let mut instructions = 0;
+    let mut queue: VecDeque<String> = VecDeque::new();
 
     for &bc in barcodes.iter() {
-        instructions += calculate_instructions(&bc);
+        info!("Calculating: {:?}", bc);
+        queue.clear();
+        if let Some(count) = calculate_instructions("".to_string(), bc, &mut queue) {
+            info!("Count: {}", count);
+            instructions += count;
+        }
     }
 
     Ok(instructions.to_string())
 }
 
-fn calculate_instructions(bar_code: &str) -> i32 {
-    /*
-        - look for repeating pattern
-        - replace ? to make the smallest repeating pattern
-        - this will be recursive
-        - use memorization
-        - cost is the length of the repeating pattern, extras at the end are discarded.
-        - for part 1 the order we choose may not be important?
-        - could use iterator like in day-02?
-    */
+fn calculate_instructions(
+    ins: String,
+    bar_code: &str,
+    queue: &mut VecDeque<String>,
+) -> Option<usize> {
+    if !ins.is_empty() && is_valid(bar_code, &ins) {
+        return Some(ins.len());
+    }
 
-    0
+    if ins.len() == bar_code.len() {
+        panic!("No possible solutions found for '{}'", bar_code);
+    }
+
+    // add the next char to the queue. if a wildcard and one entry for each unique char in the
+    let mut unique_chars = bar_code
+        .chars()
+        .filter(|&c| c != '?')
+        .collect::<HashSet<char>>();
+    if unique_chars.is_empty() {
+        // special case all wildcards in the input
+        unique_chars.insert('r');
+    }
+
+    let next = bar_code.chars().nth(ins.len()).unwrap();
+    if next == '?' {
+        for ch in unique_chars {
+            queue.push_back(format!("{}{}", ins, ch));
+        }
+    } else {
+        queue.push_back(format!("{}{}", ins, next));
+    }
+
+    while let Some(item) = queue.pop_front() {
+        info!("De-Queue: {}", &item);
+        if let Some(count) = calculate_instructions(item, bar_code, queue) {
+            return Some(count);
+        }
+    }
+
+    None
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use test_log::test;
     use common::custom_error::Report;
+    use test_log::test;
 
     #[test]
     fn test_process() -> Result<(), Report> {
@@ -46,5 +81,25 @@ o??v???y
 ???";
         assert_eq!("16", process(input)?);
         Ok(())
+    }
+
+    #[test]
+    fn test_process_all_wildcards() -> Result<(), Report> {
+        let input = "???";
+        assert_eq!("1", process(input)?);
+        Ok(())
+    }
+
+    #[test]
+    fn test_process_single() -> Result<(), Report> {
+        let input = "???";
+        assert_eq!("1", process(input)?);
+        Ok(())
+    }
+
+    #[test]
+    fn test_is_valid() {
+        let result = is_valid("???", &"r".to_string());
+        assert_eq!(result, true);
     }
 }
