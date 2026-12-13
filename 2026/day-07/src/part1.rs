@@ -7,7 +7,7 @@ use crate::{parse_input, resolve_location, Instruction, Location};
 pub fn process(input: &str) -> Result<String> {
     let (_, instructions) = parse_input(input)?;
     info!("{:?}", instructions);
-    let location = resolve_location("SHOVEL", &instructions);
+    let location = resolve_location("SHOVEL", &instructions, None);
     Ok(format!("{},{}", location.x, location.y))
 }
 

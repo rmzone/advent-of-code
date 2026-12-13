@@ -13,7 +13,7 @@ use crate::Location::{IsAt, IsBetween, IsFrom};
 pub mod part1;
 pub mod part2;
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub struct Instruction<'a> {
     pub id: &'a str,
     pub location: Location<'a>,
@@ -29,18 +29,18 @@ pub enum Location<'a> {
 pub fn resolve_location<'a>(
     id: &'a str,
     instructions: &BTreeMap<&str, Instruction<'a>>,
+    last: Option<(&'a str, &Instruction)>,
 ) -> IVec2 {
     let &ins = &instructions.get(id).unwrap_or_else(|| panic!("unknown instruction {}", id));
-
+    let last = Some((id, ins));
     match ins.location {
         IsFrom(location, from) => {
-            location + resolve_location(from, instructions)
+            location + resolve_location(from, instructions, last)
         }
         IsBetween(a, b) => {
-            let a_location = resolve_location(a, instructions);
-            let b_location = resolve_location(b, instructions);
-            let new_loc = a_location + (b_location - a_location) / 2;
-            new_loc
+            let a_location = resolve_location(a, instructions, last);
+            let b_location = resolve_location(b, instructions, last);
+            a_location + (b_location - a_location) / 2
         }
         IsAt(location) => {
             location
@@ -51,7 +51,7 @@ pub fn resolve_location<'a>(
 pub fn parse_input(input: &str) -> IResult<&str, BTreeMap<&str, Instruction<'_>>> {
     let (input, instructions) = separated_list1(line_ending, instruction).parse(input)?;
     let tree = instructions.into_iter().collect();
-    
+
     Ok((input, tree))
 }
 

@@ -11,15 +11,10 @@ pub fn process(input: &str) -> Result<String> {
     info!("{:?}", instructions);
 
     // this panics as there is no entry for X
-    // need to work backwards
-    // X -> no entry
-    // double ops
-    // Missing X
-    // FRJKTS is -112,-25 from X (29)
-    // FRJKTS is -112,-25 from JCKFKF
-    // missing BB
-    // JCKFKF is between BB and SDGDFD
-    // BTPGVF is between SDGDFD and BB
+    // looks like JCKFKF is an alias for X. ie duplicate instructions
+    // but I get a stack overflow
+    // Gaussian elimination is supposedly the solution?
+    // see /2025/day-10/src/lib.rs
 
     let mut results = HashMap::new();
     let location = resolve_location("JCKFKF", &instructions, &mut results, None);
@@ -37,24 +32,23 @@ pub fn resolve_location<'a>(
         return *location;
     }
 
-    // this can have doubles
-    /*let ins = match instructions.iter().find(|&u| u.id == id) {
+    let ins = match instructions.get(id) {
         Some(ins) => ins,
         None => {
-            // there is no ins for X so work backwards
+            // todo: special case we start X has no last :(
 
-            let last = last.unwrap();
+            let (last_id,  last_ins) = last.unwrap_or_else(|| panic!("unknown instruction '{}'", id));
             let id_to_find = instructions
                 .iter()
-                .find(|ins| {
-                    ins.location == last.1.location && ins.id != id
+                .find(|(id_p, op)| {
+                    op == &last_ins && id_p != &&id
                 })
-                .unwrap().id;
+                .unwrap()
+                .0;
             info!(?id_to_find);
-            &instructions.iter().find(|&u| u.id == id_to_find).unwrap()
+            instructions.get(id_to_find).unwrap()
         }
-    };*/
-    let &ins = &instructions.get(id).unwrap_or_else(|| panic!("unknown instruction {}", id));
+    };
 
     let last = Some((id, ins));
     match ins.location {
@@ -93,5 +87,21 @@ pub fn resolve_location<'a>(
             results.insert(id, location);
             location
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use test_log::test;
+    use common::custom_error::Report;
+
+    #[test]
+    fn test_process() -> Result<(), Report> {
+        let input = "A is at 0,0
+A is between SHOVEL and X
+SHOVEL is 10,10 from X";
+        assert_eq!("0,0", process(input)?);
+        Ok(())
     }
 }
