@@ -2,7 +2,7 @@ use common::custom_error::Result;
 use tracing::info;
 
 #[tracing::instrument(skip(input))]
-pub fn process(_input: &str) -> Result<String> {
+pub fn process(input: &str) -> Result<String> {
     todo!("{{project-name}} - part 2");
 }
 
