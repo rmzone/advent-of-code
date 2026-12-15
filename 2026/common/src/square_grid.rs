@@ -23,6 +23,7 @@ impl<T: Clone + Copy + Default> SquareGrid<T> {
 
     /// Return the size of the square (not the number of cells).
     #[must_use]
+    #[inline]
     pub const fn size(&self) -> usize {
         self.size
     }
