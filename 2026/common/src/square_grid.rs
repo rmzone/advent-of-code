@@ -1,7 +1,9 @@
+//! Square Grid Utility
+//! From https://github.com/rene-d/advent-of-rust/blob/main/crates/aoc/src/square.rs
+
 use std::hash::{Hash, Hasher};
 use std::ops::{Index, IndexMut};
-
-// from https://github.com/rene-d/advent-of-rust/blob/main/crates/aoc/src/square.rs
+use glam::IVec2;
 
 #[derive(Debug, Clone, Eq, PartialEq)]
 pub struct SquareGrid<T> {
@@ -31,6 +33,16 @@ impl<T: Clone + Copy + Default> SquareGrid<T> {
     /// Return the cells as a flattened slice.
     pub fn values(&self) -> &[T] {
         &self.cells
+    }
+
+    /// Glam helper for get
+    pub fn get(&self, position: IVec2) -> T {
+        self[(position.x as usize, position.y as usize)]
+    }
+
+    /// Glam helper for set
+    pub fn set(&mut self, position: IVec2, value: T) {
+        self[(position.x as usize, position.y as usize)] = value;
     }
 
     pub fn iter(
@@ -141,6 +153,7 @@ impl<T: Clone + Copy + Default> SquareGrid<T> {
         }
     }
 }
+
 
 /// Get the element (x,y) of a square.
 impl<T> Index<(usize, usize)> for SquareGrid<T> {

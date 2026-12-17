@@ -8,3 +8,5 @@ fn main() -> Result<(), Report> {
     println!("answer: `{}`, time: {:?}", result, now.elapsed());
     Ok(())
 }
+
+// answer: `7968773085`, time: 34.6305ms
