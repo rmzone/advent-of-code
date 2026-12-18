@@ -1,4 +1,4 @@
-use common::custom_error::{Result, Report};
+use common::custom_error::{Report, Result};
 use day_10::part1::process;
 
 fn main() -> Result<(), Report> {
@@ -9,4 +9,4 @@ fn main() -> Result<(), Report> {
     Ok(())
 }
 
-// answer: `34749388800`, time: 32.7837ms
+// answer: `34749388800`, time: 12.302125ms

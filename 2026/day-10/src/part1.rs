@@ -1,9 +1,9 @@
+use crate::{DIRECTIONS, Map, Tile, parse_input};
+use common::custom_error::Result;
+use common::parsing::Span;
 use glam::IVec2;
 use pathfinding::prelude::dijkstra;
-use common::custom_error::Result;
 use tracing::info;
-use common::parsing::Span;
-use crate::{parse_input, Map, Tile, DIRECTIONS};
 
 #[tracing::instrument(skip(input))]
 pub fn process(input: &str) -> Result<String> {
@@ -11,7 +11,13 @@ pub fn process(input: &str) -> Result<String> {
     let mut result = 1;
 
     for (index, map) in maps.iter().enumerate() {
-        info!("map{}: {}x{} , len:{}",  index, map.width, map.height - map.y_org, map.data.len());
+        info!(
+            "map{}: {}x{} , len:{}",
+            index,
+            map.width,
+            map.height - map.y_org,
+            map.data.len()
+        );
         let map_total = calculate_instructions(map);
         info!("map_total: {}", map_total);
         result *= map_total;
@@ -20,29 +26,31 @@ pub fn process(input: &str) -> Result<String> {
     Ok(result.to_string())
 }
 fn calculate_instructions(map: &Map) -> u64 {
-    let robots = map.data.iter().filter(|&(_, t)| t == &Tile::Robot).map(|(v, _)| v).collect::<Vec<&IVec2>>();
-    let shelters = map.data.iter().filter(|&(_, t)| t == &Tile::Shelter).map(|(v, _)| v).collect::<Vec<&IVec2>>();
+    let robots = map
+        .data
+        .iter()
+        .filter(|&(_, t)| t == &Tile::Robot)
+        .map(|(v, _)| v)
+        .cloned()
+        .collect::<Vec<IVec2>>();
+    let shelters = map
+        .data
+        .iter()
+        .filter(|&(_, t)| t == &Tile::Shelter)
+        .map(|(v, _)| v)
+        .cloned()
+        .collect::<Vec<IVec2>>();
     info!("robots: {}, shelters: {}", robots.len(), shelters.len());
 
-    let mut total = 0;
-    for robot in robots {
-        let mut robot_max = u64::MAX;
-        for shelter in shelters.iter() {
-            let length = map_path(&robot, &shelter, &map);
-            if length < robot_max {
-                robot_max = length;
-            }
-        }
-        info!("robot max: {}", robot_max);
-        total += robot_max;
-    }
-
-    total
+    robots
+        .into_iter()
+        .map(|robot| map_path(robot, &shelters, map))
+        .sum::<u64>()
 }
 
-fn map_path(robot: &IVec2, shelter: &IVec2, map: &Map) -> u64 {
+fn map_path(robot: IVec2, shelters: &[IVec2], map: &Map) -> u64 {
     let result: (Vec<IVec2>, u64) = dijkstra(
-        robot,
+        &robot,
         |position| {
             DIRECTIONS
                 .into_iter()
@@ -56,10 +64,9 @@ fn map_path(robot: &IVec2, shelter: &IVec2, map: &Map) -> u64 {
                 })
                 .collect::<Vec<_>>()
         },
-        |win| {
-            win == shelter
-        },
-    ).unwrap_or((vec![], u64::MAX));
+        |end| shelters.contains(end),
+    )
+    .unwrap_or((vec![], u64::MAX));
 
     result.1
 }
@@ -67,8 +74,8 @@ fn map_path(robot: &IVec2, shelter: &IVec2, map: &Map) -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use test_log::test;
     use common::custom_error::Report;
+    use test_log::test;
 
     #[test]
     fn test_process() -> Result<(), Report> {
